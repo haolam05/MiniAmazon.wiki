@@ -1,5 +1,3 @@
-# User Stories
-
 ## Products
 
 ### Read
