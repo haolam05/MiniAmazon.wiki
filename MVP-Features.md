@@ -1,5 +1,3 @@
-# MVP Features
-
 ## Core Features
   * Products
   * Orders
