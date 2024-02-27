@@ -1,1 +1,1 @@
-![](https://miniamazon.s3.us-west-2.amazonaws.com/public/mini-amazon-database-schema.png)
+![](https://miniamazon.s3.us-west-2.amazonaws.com/public/miniamazon-database-schema.png)
