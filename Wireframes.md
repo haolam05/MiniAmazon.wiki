@@ -8,4 +8,5 @@
 
 
 ### Create New Product
-![open cart](https://github.com/haolam05/MiniAmazon/assets/71291057/ab284d27-c3ff-4e3b-811e-3782d07f6a21)
+![Form_azon drawio](https://github.com/haolam05/MiniAmazon/assets/107947798/aefa88e1-357d-4ee7-8f13-a3ed907725eb)
+
