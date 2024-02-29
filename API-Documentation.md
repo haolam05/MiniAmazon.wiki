@@ -818,6 +818,7 @@ Delete an existing product by id.
 
 ### Get all reviews belonged to a user by id
 * Require Authentication: True
+* Require Authorization: True - current user must be the same as the request user
 * Request
   * Method: GET
   * URL: /api/users/:id/reviews
@@ -1135,6 +1136,7 @@ Delete an existing review by id.
 
 ### Get all bookmarks belonged to a user by id
 * Require Authentication: True
+* Require Authorization: True - Current user must be the same as the requested user
 * Request
   * Method: GET
   * URL: /api/users/:id/bookmarks
@@ -1325,4 +1327,290 @@ A product can only be bookmarked once by a user
         "message": "Bookmark couldn't be found"
       }
 
+    ```
+
+## ORDERS
+
+### Get an order by id
+* Require Authentication: True
+* Require Authorization: True - Current user must be the owner of the order
+* Request
+  * Method: GET
+  * URL: /api/orders/:id
+  * Body: None
+
+* Successful Response
+  * Status Code: 200
+  * Headers:
+    * Content-Type: application/json
+  * Body:
+
+    ```json
+      {
+          "created_at": "2024-02-28 11:14:48.629002",
+          "customer_id": 1,
+          "id": 1,
+          "is_checkout": false,
+          "items": [
+              {
+                  "created_at": "2024-02-28 11:14:48.636667",
+                  "id": 1,
+                  "order_id": 1,
+                  "product_id": 1,
+                  "quantity": 2
+              },
+              {
+                  "created_at": "2024-02-28 11:14:48.636885",
+                  "id": 2,
+                  "order_id": 1,
+                  "product_id": 2,
+                  "quantity": 1
+              },
+              {
+                  "created_at": "2024-02-28 11:14:48.636938",
+                  "id": 3,
+                  "order_id": 1,
+                  "product_id": 13,
+                  "quantity": 3
+              }
+          ]
+      }
+    ```
+
+* Error response: Order not found
+  * Status Code: 404
+  * Headers:
+    * Content-Type: application/json
+  * Body:
+
+    ```json
+      {
+        "message": "Order couldn't be found"
+      }
+    ```
+
+### Get all orders for the current user
+
+At any point in time, there shuold be one and only 1 current checkout (meaning only 1 order with is_checkout = false)
+
+* Require Authentication: True
+* Request
+  * Method: GET
+  * URL: /api/orders
+  * Body: None
+
+* Successful Response
+  * Status Code: 200
+  * Headers:
+    * Content-Type: application/json
+  * Body:
+
+    ```json
+    [
+      {
+        "created_at": "2024-02-28 11:14:48.629002",
+        "customer_id": 1,
+        "id": 1,
+        "is_checkout": false, // current items in the cart
+        "items": [
+          {
+            "created_at": "2024-02-28 11:14:48.636667",
+            "id": 1,
+            "order_id": 1,
+            "product_id": 1,
+            "quantity": 2
+          },
+          {
+            "created_at": "2024-02-28 11:14:48.636885",
+            "id": 2,
+            "order_id": 1,
+            "product_id": 2,
+            "quantity": 1
+          },
+          {
+            "created_at": "2024-02-28 11:14:48.636938",
+            "id": 3,
+            "order_id": 1,
+            "product_id": 13,
+            "quantity": 3
+          }
+        ]
+      },
+      {
+        "created_at": "2024-02-28 11:14:48.629298",
+        "customer_id": 1,
+        "id": 2,
+        "is_checkout": true,  // past orders
+        "items": [
+          {
+            "created_at": "2024-02-28 11:14:48.636979",
+            "id": 4,
+            "order_id": 2,
+            "product_id": 3,
+            "quantity": 4
+          },
+          {
+            "created_at": "2024-02-28 11:14:48.637017",
+            "id": 5,
+            "order_id": 2,
+            "product_id": 6,
+            "quantity": 1
+          }
+        ]
+      },
+    ]
+    ```
+
+### Create an order for the current user
+* Require Authentication: True
+* Request
+  * Method: POST
+  * URL: /api/orders
+  * Body: None
+
+* Successful Response
+  * Status Code: 200
+  * Headers:
+    * Content-Type: application/json
+  * Body:
+
+    ```json
+      {
+        "created_at": "2024-02-28 15:33:50.491564",
+        "customer_id": 2,
+        "id": 4,
+        "is_checkout": false,
+        "items": []
+      }
+    ```
+
+* Error response: Duplicate cart
+  * Status Code: 500
+  * Headers:
+    * Content-Type: application/json
+  * Body:
+
+    ```json
+      {
+        "message": "Please checkout first before creating another order"
+      }
+    ```
+
+### Update the current order(in cart) for current user
+
+If the product item is not yet in the cart(order), it will be added with the specified quantity.
+If the product item is already in the cart, the quantity will be updated.
+
+* Require Authentication: True
+* Require Authorization: True - Current user must be the owner of the order
+* Request
+  * Method: PUT
+  * URL: /api/orders/:id
+  * Body:
+    ```json
+      {
+        "product_id": 2,
+        "quantity": 4
+      }
+    ```
+
+* Successful Response
+  * Status Code: 200
+  * Headers:
+    * Content-Type: application/json
+  * Body:
+
+    ```json
+    {
+      "created_at": "2024-02-28 16:22:35.357897",
+      "id": 9,
+      "order_id": 4,
+      "product_id": 2,
+      "quantity": 4
+    }
+    ```
+
+* Error response: Order not found
+  * Status Code: 404
+  * Headers:
+    * Content-Type: application/json
+  * Body:
+
+    ```json
+      {
+        "message": "Order couldn't be found"
+      }
+    ```
+
+* Error response: Product not found
+  * Status Code: 404
+  * Headers:
+    * Content-Type: application/json
+  * Body:
+
+    ```json
+      {
+        "message": "Product couldn't be found"
+      }
+    ```
+
+* Error response: Body validation errors
+  * Status Code: 400
+  * Headers:
+    * Content-Type: application/json
+  * Body:
+
+    ```json
+      {
+        "product_id": [
+          "This field is required." || "Product ID must be positive"
+        ],
+        "quantity": [
+          "This field is required." || "Quantity must be positive"
+        ]
+      }
+    ```
+
+### Checkout order for current user
+* Require Authentication: True
+* Require Authorization: True - Current user must be the owner of the order
+* Request
+  * Method: GET
+  * URL: /api/orders/:id/checkout
+  * Body: None
+
+* Successful Response
+  * Status Code: 200
+  * Headers:
+    * Content-Type: application/json
+  * Body:
+
+    ```json
+      {
+        "message": "Successfully checkout out"
+      }
+    ```
+
+* Error response: Order not found
+  * Status Code: 404
+  * Headers:
+    * Content-Type: application/json
+  * Body:
+
+    ```json
+      {
+        "message": "Order couldn't be found"
+      }
+    ```
+
+* Error response: Duplicate checkout
+  * Status Code: 500
+  * Headers:
+    * Content-Type: application/json
+  * Body:
+
+    ```json
+      {
+        "message": "This order is already checked out"
+      }
     ```
