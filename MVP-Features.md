@@ -8,4 +8,4 @@
 
 ## Bonus Features
   * Searchbox
-  * Pagination
+  * Chatbot
