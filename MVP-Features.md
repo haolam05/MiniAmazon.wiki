@@ -9,3 +9,6 @@
 ## Bonus Features
   * Searchbox
   * Chatbot
+  * Image magnifying
+  * Download image
+  * Websocket
